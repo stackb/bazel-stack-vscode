@@ -38,6 +38,8 @@ import { CodeSearch } from './codesearch';
 import { Invocations, InvocationsItem } from './invocations';
 import { Buildozer } from '../buildozer/buildozer';
 import { BuildozerConfiguration } from '../buildozer/configuration';
+import { Gazelle } from '../gazelle/gazelle';
+import { GazelleConfiguration } from '../gazelle/configuration';
 
 export interface Expandable {
   getChildren(): Promise<vscode.TreeItem[] | undefined>;
@@ -57,6 +59,7 @@ export class BezelWorkspaceView extends TreeView<vscode.TreeItem> {
   private bzlServerItem: BzlServerItem;
   private buildifierItem: BuildifierItem;
   private buildozerItem: BuildozerItem;
+  private gazelleItem: GazelleItem;
   private remoteCacheItem: RemoteCacheItem;
   private besBackendItem: BuildEventServiceItem;
   private bazelServerItem: BazelServerItem;
@@ -68,6 +71,7 @@ export class BezelWorkspaceView extends TreeView<vscode.TreeItem> {
     private readonly bzl: Bzl,
     buildifier: Buildifier,
     buildozer: Buildozer,
+    gazelle: Gazelle,
     remoteCache: RemoteCache,
     subscription: Subscription,
     bes: BuildEventService,
@@ -85,6 +89,7 @@ export class BezelWorkspaceView extends TreeView<vscode.TreeItem> {
 
     this.buildifierItem = this.addDisposable(new BuildifierItem(buildifier, onDidChangeTreeData));
     this.buildozerItem = this.addDisposable(new BuildozerItem(buildozer, onDidChangeTreeData));
+    this.gazelleItem = this.addDisposable(new GazelleItem(gazelle, onDidChangeTreeData));
     this.remoteCacheItem = this.addDisposable(
       new RemoteCacheItem(remoteCache, onDidChangeTreeData)
     );
@@ -203,6 +208,7 @@ export class BezelWorkspaceView extends TreeView<vscode.TreeItem> {
     const items: vscode.TreeItem[] = [
       this.buildifierItem,
       this.buildozerItem,
+      this.gazelleItem,
       this.starlarkDebuggerItem,
       this.lspClientItem,
       this.remoteCacheItem,
@@ -532,6 +538,34 @@ class BuildozerItem
     item.command = {
       title: 'Run Command Wizard',
       command: CommandName.BuildozerWizard,
+    };
+    return item;
+  }
+
+}
+
+class GazelleItem
+  extends RunnableComponentItem<GazelleConfiguration>
+  implements vscode.Disposable, Expandable {
+  constructor(Gazelle: Gazelle, onDidChangeTreeData: (item: vscode.TreeItem) => void) {
+    super('Gazelle', 'Build File Generator', Gazelle, onDidChangeTreeData);
+    this.collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
+  }
+
+  async getChildrenInternal(): Promise<vscode.TreeItem[]> {
+    const items: vscode.TreeItem[] = [];
+    items.push(new DocumentationLinkItem('Gazelle'));
+    items.push(this.createRunWizardItem());
+    return items;
+  }
+
+  createRunWizardItem(): vscode.TreeItem {
+    const item = new vscode.TreeItem('Run Generator');
+    item.description = 'Command Helper';
+    item.iconPath = new vscode.ThemeIcon('zap');
+    item.command = {
+      title: 'Run Gazelle',
+      command: CommandName.GazelleRunner,
     };
     return item;
   }

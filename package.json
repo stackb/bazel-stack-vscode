@@ -468,6 +468,39 @@
           },
           "default": []
         },
+        "bsv.gazelle.enabled": {
+          "type": "boolean",
+          "description": "If false, disable the gazelle component",
+          "default": true
+        },
+        "bsv.gazelle.githubRelease": {
+          "type": "string",
+          "default": "v6.1.2",
+          "description": "The github release tag of the gazelle release to download"
+        },
+        "bsv.gazelle.githubOwner": {
+          "type": "string",
+          "default": "bazelbuild",
+          "description": "The github owner for the gazelle repository"
+        },
+        "bsv.gazelle.githubRepo": {
+          "type": "string",
+          "default": "buildtools",
+          "description": "The github repo name for the gazelle repository"
+        },
+        "bsv.gazelle.executable": {
+          "type": "string",
+          "default": "/Users/pcj/go/src/github.com/stackb/rules_proto/bazel-bin/cmd/gazelle/gazelle_/gazelle",
+          "description": "Path to a pre-installed gazelle executable\n\n> if set, this prevents downloading a buildifier binary from github"
+        },
+        "bsv.gazelle.options": {
+          "type": "array",
+          "description": "[OPTIONS] for the buildozer command",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
         "bsv.bzldoc.base-url": {
           "type": "string",
           "default": "https://docs.bazel.build/versions/master",

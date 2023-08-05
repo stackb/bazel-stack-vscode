@@ -34,6 +34,8 @@ import { ConfigurationContext } from '../common';
 import findUp = require('find-up');
 import path = require('path');
 import { Buildozer } from '../buildozer/buildozer';
+import { GazelleSettings } from '../gazelle/settings';
+import { Gazelle } from '../gazelle/gazelle';
 
 export const BzlFeatureName = 'bsv.bzl';
 
@@ -102,7 +104,7 @@ export class BzlFeature implements vscode.Disposable {
 
     const buildifierSettings = this.addDisposable(new BuildifierSettings(configCtx, 'bsv.buildifier'));
     const buildozerSettings = this.addDisposable(new BuildozerSettings(configCtx, 'bsv.buildozer', buildifierSettings));
-
+    const gazelleSettings = this.addDisposable(new GazelleSettings(configCtx, 'bsv.gazelle', buildifierSettings));
     const besSettings = this.addDisposable(new BuildEventServiceSettings(configCtx, 'bsv.bes', bzlSettings));
 
     const debugSettings = this.addDisposable(
@@ -145,6 +147,7 @@ export class BzlFeature implements vscode.Disposable {
       );
       const buildifier = this.addComponent(new Buildifier(buildifierSettings));
       const buildozer = this.addComponent(new Buildozer(buildozerSettings));
+      const gazelle = this.addComponent(new Gazelle(gazelleSettings));
       const remoteCache = this.addComponent(new RemoteCache(remoteCacheSettings));
       const starlarkDebugger = (this.starlarkDebugger = this.addComponent(
         new StarlarkDebugger(debugSettings, bazelSettings, bzlSettings, workspaceFolder)
@@ -156,6 +159,7 @@ export class BzlFeature implements vscode.Disposable {
           bzl,
           buildifier,
           buildozer,
+          gazelle,
           remoteCache,
           subscription,
           bes,
